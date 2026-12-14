@@ -4,12 +4,13 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractContainerScreenAccessor",
-		"AbstractContainerScreenMixin",
 		"ClientLevelAccessor",
 		"ClientLevelMixin",
 		"MenuScreensMixin",
 		"MinecraftMixin",
-		"MultiPlayerGameModeMixin"
+		"MultiPlayerGameModeMixin",
+		"ScreenMixin",
+		"SlotWidgetMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

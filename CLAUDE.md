@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**Material Boxes** is a client-only Fabric mod for Minecraft 26.3 (Java 25, Fabric Loader 0.19.5+, Fabric API). It turns a build's material list into color-coded "Material Boxes": chests, barrels and shulker boxes whose slots show what's missing. It works on servers that don't have the mod installed. The display name is "Material Boxes", but the mod id and package are `materialsgui` (`dev.kianj.materialsgui`). Keep the id, because config and save paths depend on it. User-facing feature docs are in `docs/`, the CurseForge page text is in `release/CURSEFORGE.md`, and the changelog (used for GitHub release notes and CurseForge's changelog field) is in `release/CHANGELOG.md`.
+**Material Boxes** is a client-only Fabric mod for Minecraft 26.4 (Java 25, Fabric Loader 0.20.0+, Fabric API). It turns a build's material list into color-coded "Material Boxes": chests, barrels and shulker boxes whose slots show what's missing. It works on servers that don't have the mod installed. The display name is "Material Boxes", but the mod id and package are `materialsgui` (`dev.kianj.materialsgui`). Keep the id, because config and save paths depend on it. User-facing feature docs are in `docs/`, the CurseForge page text is in `release/CURSEFORGE.md`, and the changelog (used for GitHub release notes and CurseForge's changelog field) is in `release/CHANGELOG.md`.
 
 ## Working in this repo
 
@@ -23,15 +23,16 @@ export JAVA_HOME=$PWD/.jdk/jdk-25.0.4.1+1/Contents/Home
 - `./gradlew runClientGameTest`: the in-world client game test. It opens a real game window, plays one long scenario in a fresh singleplayer world, and writes screenshots to `build/run/clientGameTest/screenshots/`.
 - `./gradlew prodClientGameTest`: the same game test against the built release jar in a production Fabric install, not the dev classes.
 - `./gradlew prodClientGameTestWithMods -PextraModsDir="/path/to/mods"`: the same, alongside another mods folder, which must include Fabric API.
-- `./gradlew genSources`: decompiles Minecraft into `.gradle/loom-cache/minecraftMaven/.../minecraft-merged-*-sources.jar`. Unzip it to grep real 26.3 APIs. Both the current and the previous version stay in the cache, so a version bump can be diffed class by class.
+- `./gradlew genSources`: decompiles Minecraft into `.gradle/loom-cache/minecraftMaven/.../minecraft-merged-*-sources.jar`. Unzip it to grep real 26.4 APIs. Both the current and the previous version stay in the cache, so a version bump can be diffed class by class.
 
-There's no linter. The version lives in `gradle.properties` (`version=1.1.0+26.3`). Older Minecraft versions live on their own branches (`mc/26.2`); `main` always tracks the newest.
+There's no linter. The version lives in `gradle.properties` (`version=1.1.0+26.4`). Older Minecraft versions live on their own branches (`mc/26.3`, `mc/26.2`); `main` always tracks the newest.
 
-## Minecraft 26.3 specifics
+## Minecraft 26.4 specifics
 
 Minecraft 26.x is unobfuscated and uses Mojang names, so there are no mappings. Many APIs differ from older versions or from memory, so **check the decompiled sources before using a Minecraft API**. Ones this code relies on:
 
-- Rendering: `GuiGraphicsExtractor` and `extractRenderState(...)` / `extractSlot` / `extractTooltip`, not `GuiGraphics` / `render`.
+- Rendering: `GuiGraphicsExtractor` and `extractRenderState(graphics)`, not `GuiGraphics` / `render`. Since 26.4 the extract methods take no mouse position or partial tick; read them from `graphics.mouseX()` / `mouseY()` / `partialTicks()`. Pipelines are `GuiPipeline.TEXTURED` etc., not `RenderPipelines.GUI_TEXTURED`.
+- Container slots (26.4): each slot is a `SlotWidget` (in a `SlotGroup`) that draws itself at screen coordinates and sets its own tooltip. There's no `extractSlot`, `extractTooltip` or `hoveredSlot` field on `AbstractContainerScreen` any more; `getHoveredSlot()` returns the `SlotWidget` under the mouse.
 - Screens: `mc.gui.setScreen(...)`, `mc.gui.screen()`, `mc.gui.hud.isHidden()` (F1), and `mc.resizeGui()`.
 - Clicks: `ContainerInput` (not `ClickType`) and `MultiPlayerGameMode.handleContainerInput(...)`.
 - Input: `MouseButtonEvent` / `KeyEvent` records.
@@ -93,9 +94,10 @@ A wrong button number is silent and asymmetric: the mod's own click handling sti
 
 **Screen hooks.**
 - `ContainerHooks` registers per screen through Fabric `ScreenEvents.AFTER_INIT`. It adds the four side buttons (+ Material Box / Remove Box, Materials List..., Deposit All, Hide/Show Highlights) at `top`, `top + 24`, `top + 48` and `top + 72`, sized by `sideWidth` so they never overlap the container, with the "Also in:" list below them at `top + 98`. It also takes the contents snapshot in `beforeExtract` and draws the header in `afterExtract`. A new side button has to be added to the game test's `isOurButton`, which asserts none of them overlap the container.
-- `AbstractContainerScreenMixin` hooks `extractSlot` HEAD and TAIL for the tints, ghosts and counts, and `extractTooltip`. Two gotchas:
+- `SlotWidgetMixin` hooks `SlotWidget.extractWidgetRenderState` HEAD and RETURN for the tints, ghosts and counts (at the widget's `getX() + 1` / `getY() + 1`), and cancels slot tooltips while the shulker preview is open. `ScreenMixin` draws the shulker preview and the ghost tooltip just before `extractDeferredElements` in `Screen.extractRenderStateWithTooltipAndSubtitles`. Gotchas:
   - Tooltips must be set before the screen's deferred tooltip pass (`extractDeferredElements`). Fabric's `afterExtract` is too late, and tooltips set there never show.
-  - `extractTooltip` returns early when the hovered slot is empty. `@At("TAIL")` only hooks the last return, so the ghost tooltip uses `@At("RETURN")`.
+  - The first tooltip set in a frame wins, and slot widgets set theirs while they're extracted. That's why the preview has to cancel them rather than draw over them; an empty slot sets none, so the ghost tooltip still shows.
+  - Don't hook `AbstractContainerScreen.extractRenderState`: recipe-book screens (the inventory, crafting table, furnaces) override it without calling super, which is how the shulker preview once went undrawn while the test still passed.
 - Filled-slot progress lines come from `ItemTooltipCallback`, matched by identity against the hovered slot's stack.
 - `ShulkerPreview` registers its `AFTER_INIT` before `ContainerHooks`, so its click and key listeners win while the preview is open.
 

@@ -6,7 +6,8 @@
 	"environment": "client",
 	"entrypoints": {
 		"fabric-client-gametest": [
-			"dev.kianj.materialsgui.gametest.MaterialBoxGameTest"
+			"dev.kianj.materialsgui.gametest.MaterialBoxGameTest",
+			"dev.kianj.materialsgui.gametest.ShowcaseScreenshots"
 		]
 	},
 	"depends": {

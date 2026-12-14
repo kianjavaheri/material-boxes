@@ -56,6 +56,13 @@ fabricApi {
 	}
 }
 
+// ./gradlew runClientGameTest -Pshowcase takes the portfolio screenshots (into portfolio/) instead of running the test.
+if (providers.gradleProperty('showcase').isPresent()) {
+	tasks.named('runClientGameTest') {
+		jvmArgs '-Dmaterialsgui.showcase=true', "-Dmaterialsgui.showcaseDir=${rootDir}/portfolio"
+	}
+}
+
 processResources {
 	def version = project.version
 	inputs.property "version", version

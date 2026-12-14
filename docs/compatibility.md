@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Minecraft | 26.3 |
-| Mod loader | Fabric Loader 0.19.5 or newer |
+| Minecraft | 26.4 |
+| Mod loader | Fabric Loader 0.20.0 or newer |
 | Required mod | Fabric API |
 | Java | 25 |
 | Optional | Mod Menu (settings screen), Litematica (material list exports) |

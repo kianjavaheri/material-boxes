@@ -160,8 +160,8 @@ public class ShareScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(this.font, this.title, this.width / 2, 8, WHITE);
 		String subtitle = (name == null ? "Unnamed list" : name) + ": " + materials.size() + (materials.size() == 1 ? " material" : " materials");
 		graphics.centeredText(this.font, fit(subtitle, right - left), this.width / 2, 22, GRAY);

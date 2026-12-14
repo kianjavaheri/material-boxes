@@ -8,6 +8,7 @@ import dev.kianj.materialsgui.mixin.AbstractContainerScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -32,10 +33,16 @@ public final class SlotOverlay {
 		}
 		// While a stack is dragged across slots, vanilla draws a preview stack and count in them; don't draw over it.
 		AbstractContainerScreenAccessor acc = (AbstractContainerScreenAccessor) screen;
-		if (acc.materialsgui$isQuickCrafting() && acc.materialsgui$getQuickCraftSlots().contains(slot)) {
+		if (acc.materialsgui$isQuickCrafting() && acc.materialsgui$getQuickCraftSlots().stream().anyMatch(w -> w.slot() == slot)) {
 			return null;
 		}
 		return ProjectStore.layout().plan(key, slot.index);
+	}
+
+	/** The slot under the mouse (or focused with the keyboard), or null. */
+	public static @Nullable Slot hoveredSlot(AbstractContainerScreen<?> screen) {
+		SlotWidget widget = ((AbstractContainerScreenAccessor) screen).materialsgui$getHoveredSlotWidget();
+		return widget == null ? null : widget.slot();
 	}
 
 	/** Red: empty (ghost). Yellow: partial stack that should be topped up. Green: done. */
@@ -49,14 +56,15 @@ public final class SlotOverlay {
 		return stack.getCount() >= plan.target() ? GREEN : YELLOW;
 	}
 
-	/** Before vanilla draws the slot's item: tint, plus a washed-out ghost of the expected item if the slot is empty. */
-	public static void before(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
+	/**
+	 * Before vanilla draws the slot's item: tint, plus a washed-out ghost of the expected item if the slot is empty.
+	 * {@code x}/{@code y} are the item's screen position (slot widgets draw in screen coordinates, not the container's).
+	 */
+	public static void before(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot, int x, int y) {
 		Layout.SlotPlan plan = planFor(screen, slot);
 		if (plan == null) {
 			return;
 		}
-		int x = slot.x;
-		int y = slot.y;
 		ItemStack stack = slot.getItem();
 		int color = color(stack, plan);
 		if (color == NONE) {
@@ -71,14 +79,12 @@ public final class SlotOverlay {
 	}
 
 	/** After vanilla draws the item: the amount still expected in this slot. */
-	public static void after(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
+	public static void after(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot, int x, int y) {
 		Layout.SlotPlan plan = planFor(screen, slot);
 		if (plan == null) {
 			return;
 		}
 		Font font = Minecraft.getInstance().font;
-		int x = slot.x;
-		int y = slot.y;
 		ItemStack stack = slot.getItem();
 		int color = color(stack, plan);
 		if (color == RED) {

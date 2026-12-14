@@ -18,7 +18,7 @@ Paste your material list (or load a Litematica export), mark chests, barrels or 
 
 **Client-side only.** Works on vanilla and modded servers without installing anything there. Requires **Fabric API**. **Mod Menu** is optional.
 
-**Minecraft 26.3.** There's a separate file for 26.2 with the same features.
+**Minecraft 26.4.** There are separate files for 26.3 and 26.2 with the same features.
 
 **Good to know**
 - To keep counts current, the mod briefly opens nearby Material Boxes in the background, and other players see and hear them open. Turn off **Auto-refresh boxes** in the settings on servers that don't allow this.

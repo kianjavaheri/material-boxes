@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+**Updated for Minecraft 26.4.** Requires Fabric Loader 0.20.0 or newer and Fabric API for 26.4. Same features as 1.1.0. For Minecraft 26.3, use the `+26.3` file, now maintained on the `mc/26.3` branch.
+
+- 26.4 rebuilt container screens so that each slot draws itself. The slot highlights, ghost items, needed amounts, ghost-slot tooltips and the shulker box preview all hook into the new slot drawing, and look the same as before.
+
 ## 1.1.0
 
 **Updated for Minecraft 26.3.** Requires Fabric API for 26.3. The same 1.1.0 features are released for Minecraft 26.2 as a separate file (`+26.2`), maintained on the `mc/26.2` branch.

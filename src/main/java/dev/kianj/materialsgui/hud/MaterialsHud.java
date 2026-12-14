@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -69,7 +68,7 @@ public final class MaterialsHud {
 		return total;
 	}
 
-	private static void extract(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void extract(GuiGraphicsExtractor graphics) {
 		Minecraft mc = Minecraft.getInstance();
 		ModConfig config = ModConfig.get();
 		Project project = ProjectStore.project();

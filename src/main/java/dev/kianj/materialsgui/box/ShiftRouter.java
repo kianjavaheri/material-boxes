@@ -5,7 +5,6 @@ import dev.kianj.materialsgui.data.BoxKey;
 import dev.kianj.materialsgui.data.Layout;
 import dev.kianj.materialsgui.data.ModConfig;
 import dev.kianj.materialsgui.data.ProjectStore;
-import dev.kianj.materialsgui.mixin.AbstractContainerScreenAccessor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -35,7 +34,7 @@ public final class ShiftRouter {
 			|| !ModConfig.get().highlightSlots) {
 			return false;
 		}
-		Slot source = ((AbstractContainerScreenAccessor) screen).materialsgui$getHoveredSlot();
+		Slot source = SlotOverlay.hoveredSlot(screen);
 		AbstractContainerMenu menu = screen.getMenu();
 		Layout.SlotPlan[] plans = ProjectStore.layout().plans(key);
 		if (plans == null || source == null || !(source.container instanceof Inventory) || !source.hasItem() || !menu.getCarried().isEmpty()) {

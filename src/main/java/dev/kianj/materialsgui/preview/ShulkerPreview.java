@@ -1,18 +1,18 @@
 package dev.kianj.materialsgui.preview;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.kianj.materialsgui.mixin.AbstractContainerScreenAccessor;
+import dev.kianj.materialsgui.box.SlotOverlay;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -85,7 +85,7 @@ public final class ShulkerPreview {
 		if (event.button() != InputConstants.MOUSE_BUTTON_RIGHT || event.hasShiftDown() || !cs.getMenu().getCarried().isEmpty()) {
 			return true;
 		}
-		Slot hovered = ((AbstractContainerScreenAccessor) cs).materialsgui$getHoveredSlot();
+		Slot hovered = SlotOverlay.hoveredSlot(cs);
 		if (hovered == null || !hovered.getItem().is(ItemTags.SHULKER_BOXES)) {
 			return true;
 		}
@@ -137,8 +137,8 @@ public final class ShulkerPreview {
 		int y = top(cs);
 		graphics.nextStratum();
 		graphics.fill(0, 0, cs.width, cs.height, 0x90101010);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0.0F, 0.0F, WIDTH, ROWS_HEIGHT, 256, 256);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + ROWS_HEIGHT, 0.0F, TEXTURE_GUI_HEIGHT - EDGE_HEIGHT, WIDTH, EDGE_HEIGHT, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0.0F, 0.0F, WIDTH, ROWS_HEIGHT, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + ROWS_HEIGHT, 0.0F, TEXTURE_GUI_HEIGHT - EDGE_HEIGHT, WIDTH, EDGE_HEIGHT, 256, 256);
 		graphics.text(font, shulker.getHoverName(), x + 8, y + 6, 0xFF404040, false);
 
 		ItemStack hoveredItem = ItemStack.EMPTY;

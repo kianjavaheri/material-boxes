@@ -2,7 +2,6 @@ package dev.kianj.materialsgui.box;
 
 import dev.kianj.materialsgui.data.Layout;
 import dev.kianj.materialsgui.data.ProjectStore;
-import dev.kianj.materialsgui.mixin.AbstractContainerScreenAccessor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -36,7 +35,7 @@ public final class SlotTooltip {
 
 	/** Tooltip lines for the hovered empty slot showing a ghost (item name, red 0/N, total), or null if none. */
 	public static @Nullable List<Component> ghostTooltip(AbstractContainerScreen<?> screen) {
-		Slot hovered = ((AbstractContainerScreenAccessor) screen).materialsgui$getHoveredSlot();
+		Slot hovered = SlotOverlay.hoveredSlot(screen);
 		if (hovered == null || hovered.hasItem() || !screen.getMenu().getCarried().isEmpty()) {
 			return null;
 		}
@@ -65,7 +64,7 @@ public final class SlotTooltip {
 		if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)) {
 			return;
 		}
-		Slot hovered = ((AbstractContainerScreenAccessor) screen).materialsgui$getHoveredSlot();
+		Slot hovered = SlotOverlay.hoveredSlot(screen);
 		// The tooltip being built is for the hovered slot's own stack instance, not a copy shown elsewhere.
 		if (hovered == null || hovered.getItem() != stack) {
 			return;

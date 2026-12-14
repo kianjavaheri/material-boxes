@@ -93,7 +93,7 @@ public final class ContainerHooks {
 
 		ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> !ShiftRouter.handle(containerScreen, event));
 		// Refresh the layout from the live contents before slots are drawn, so highlights follow items as they move.
-		ScreenEvents.beforeExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> {
+		ScreenEvents.beforeExtract(screen).register((s, graphics) -> {
 			if (tryReattach(containerScreen, key)) {
 				toggle.setMessage(toggleLabel(key));
 			}
@@ -104,7 +104,7 @@ public final class ContainerHooks {
 				BoxRefresher.markSeen(key);
 			}
 		});
-		ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> afterExtract(containerScreen, key, graphics, mouseX, mouseY));
+		ScreenEvents.afterExtract(screen).register((s, graphics) -> afterExtract(containerScreen, key, graphics, graphics.mouseX(), graphics.mouseY()));
 		ScreenEvents.remove(screen).register(s -> {
 			snapshot(containerScreen, key);
 			ProjectStore.changed();

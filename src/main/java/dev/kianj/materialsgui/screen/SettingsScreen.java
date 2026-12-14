@@ -118,8 +118,8 @@ public class SettingsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(this.font, this.title, this.width / 2, 10, WHITE);
 		graphics.text(this.font, "Anthropic API key (only for screenshot import)", left, keyY - 11, GRAY, true);
 		graphics.text(this.font, "Claude model", left, modelY - 11, GRAY, true);

@@ -77,6 +77,10 @@ public class MaterialBoxGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
+		// The portfolio screenshots run on their own.
+		if (ShowcaseScreenshots.ENABLED) {
+			return;
+		}
 		try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
 			sp.getConnection().waitForChunksRender();
 

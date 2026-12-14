@@ -611,7 +611,9 @@ public class MaterialsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		Project project = ProjectStore.project();
 		if (clearButton != null) {
 			clearButton.active = !project.materials.isEmpty() || !unresolved.isEmpty();
@@ -619,7 +621,7 @@ public class MaterialsScreen extends Screen {
 		if (shareButton != null) {
 			shareButton.active = !project.materials.isEmpty();
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 		if (keyButton != null) {
 			graphics.item(new ItemStack(Items.TRIAL_KEY), keyButton.getX() + 2, keyButton.getY() + 2);
 		}

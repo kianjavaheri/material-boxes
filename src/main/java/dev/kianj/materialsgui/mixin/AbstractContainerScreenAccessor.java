@@ -2,10 +2,11 @@ package dev.kianj.materialsgui.mixin;
 
 import java.util.Set;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.world.inventory.Slot;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(AbstractContainerScreen.class)
 public interface AbstractContainerScreenAccessor {
@@ -21,12 +22,12 @@ public interface AbstractContainerScreenAccessor {
 	@Accessor("imageHeight")
 	int materialsgui$getImageHeight();
 
-	@Accessor("hoveredSlot")
-	@Nullable Slot materialsgui$getHoveredSlot();
+	@Invoker("getHoveredSlot")
+	@Nullable SlotWidget materialsgui$getHoveredSlotWidget();
 
 	@Accessor("isQuickCrafting")
 	boolean materialsgui$isQuickCrafting();
 
 	@Accessor("quickCraftSlots")
-	Set<Slot> materialsgui$getQuickCraftSlots();
+	Set<SlotWidget> materialsgui$getQuickCraftSlots();
 }
